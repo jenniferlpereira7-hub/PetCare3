@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico Médico</title>
+    <style>
+        /* (MANTENHA O SEU CSS - Sem alterações) */
+        body { font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: #e6f0ff; padding: 15px 30px; display: flex; justify-content: flex-end; align-items: center; }
+        header a { text-decoration: none; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 15px; padding: 10px 20px; margin-left: 10px; border-radius: 30px; cursor: pointer; transition: all 0.3s ease; }
+        header a:hover { background-color: #3b82f6; color: #ffffff; }
+        header span.saudacao-usuario { font-weight: bold; color: #333; font-size: 15px; margin-left: 10px; padding: 10px 20px; background-color: #f0f0f0; border-radius: 30px; }
+        header a.logout-button { background-color: #f44336; border-color: #f44336; color: white; }
+        header a:hover.logout-button { background-color: #d32f2f; }
+        
+        main { flex: 1; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+
+        /* --- NOVO ESTILO: Botão Voltar --- */
+        .btn-voltar-container {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 15px;
+        }
+        .btn-voltar {
+            text-decoration: none;
+            color: #3b82f6;
+            font-weight: bold;
+            font-size: 1.1em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-voltar:hover {
+            text-decoration: underline;
+        }
+        /* -------------------------------- */
+
+        .pet-header { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 30px; padding: 20px; background-color: #e6f0ff; border-radius: 20px; width: 100%; max-width: 800px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); box-sizing: border-box; }
+        #pet-foto-hist, #pet-foto-placeholder-hist { width: 80px; height: 80px; border: 3px solid #ffffff; border-radius: 50%; object-fit: cover; }
+        #pet-foto-placeholder-hist { background-color: #cddff8; display: flex; justify-content: center; align-items: center; font-size: 14px; color: #0d47a1; font-weight: bold; }
+        #pet-nome-hist { font-size: 2.5em; color: #333; font-family: 'Arial Black', Arial, sans-serif; margin: 0; }
+        .history-section { background-color: #ffffff; border-radius: 20px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); width: 100%; max-width: 800px; padding: 30px; box-sizing: border-box; margin-top: 30px; }
+        .history-section h3 { font-size: 2em; color: #333; font-family: 'Arial Black', Arial, sans-serif; margin: 0 0 20px 0; text-align: center; }
+        .history-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; table-layout: fixed; }
+        .history-table th, .history-table td { padding: 12px 15px; border: 1px solid #ddd; text-align: left; vertical-align: middle; word-wrap: break-word; }
+        .history-table th { background-color: #f4f4f4; font-weight: bold; color: #555; }
+        .history-table tr:nth-child(even) { background-color: #f9f9f9; }
+        .remove-history-btn { background-color: #fbe9e7; border: 1px solid #f44336; color: #f44336; font-weight: bold; padding: 6px 10px; border-radius: 20px; cursor: pointer; transition: all 0.3s ease; }
+        .remove-history-btn:hover { background-color: #f44336; color: white; }
+        .add-history-form { display: none; } /* Escondido por padrão */
+        .coluna-acao { display: none; } /* Escondido por padrão */
+        .add-history-form h4 { font-size: 1.5em; color: #333; margin: 0 0 15px 0; font-family: 'Arial Black', Arial, sans-serif; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
+        .form-group { flex: 1; min-width: 150px; display: flex; flex-direction: column; }
+        .form-group label { font-weight: bold; color: #555; margin-bottom: 5px; font-size: 0.9em; }
+        .form-group input, .form-group textarea { padding: 10px; border: 2px solid #ccc; border-radius: 10px; font-size: 1em; font-family: Arial, sans-serif; resize: vertical; }
+        .form-group input:focus, .form-group textarea:focus { border-color: #3b82f6; outline: none; }
+        .form-group.full-width { flex-basis: 100%; }
+        .add-history-btn { background-color: #3b82f6; color: white; font-weight: bold; font-size: 1.1em; padding: 12px 20px; border: none; border-radius: 10px; cursor: pointer; transition: background-color 0.3s ease; width: 100%; }
+        .add-history-btn:hover { background-color: #2563eb; }
+        #error-message { font-size: 1.5em; color: #d32f2f; text-align: center; }
+        footer { background-color: #0d47a1; color: #ffffff; text-align: center; padding: 50px; margin-top: 40px; }
+        footer h2 { font-size: 3.5em; font-family: 'Arial Black', Arial, sans-serif; margin: 0; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header id="main-header"></header>
+
+    <main>
+        <div class="btn-voltar-container">
+            <a href="#" id="link-voltar" class="btn-voltar">← Voltar</a>
+        </div>
+        <div class="pet-header" id="pet-header-content">
+            <div id="pet-foto-container-hist"></div>
+            <h2 id="pet-nome-hist">Carregando...</h2>
+        </div>
+
+        <h2 id="error-message" style="display: none;">Pet não encontrado!</h2>
+
+        <div class="history-section" id="history-content">
+            <h3>Histórico Médico</h3>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">Data</th>
+                        <th style="width: 25%;">Sintomas</th>
+                        <th style="width: 30%;">Diagnóstico</th>
+                        <th style="width: 20%;">Medicação</th>
+                        <th style="width: 10%;" class="coluna-acao">Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-body"></tbody>
+            </table>
+            <hr style="border:0; border-top: 1px solid #ddd; margin: 30px 0;">
+            
+            <form id="add-history-form" class="add-history-form">
+                <h4>Adicionar Entrada</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="hist-data">Data</label>
+                        <input type="date" id="hist-data" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="hist-sintomas">Sintomas</label>
+                        <textarea id="hist-sintomas" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="hist-diag">Diagnóstico</label>
+                        <textarea id="hist-diag" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="hist-med">Medicação</label>
+                        <textarea id="hist-med" rows="3"></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="add-history-btn">Adicionar</button>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <h2>Rodapé aqui</h2>
+    </footer>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { doc, getDoc, updateDoc } 
+        from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        let currentPetData = null;
+        let currentPetId = null;
+        let isVet = false;
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 1. Verifica quem é o utilizador
+            const vetNome = localStorage.getItem('vetLogado');
+            const donoNome = localStorage.getItem('usuarioLogado');
+            const header = document.getElementById('main-header');
+
+            if (vetNome) {
+                isVet = true;
+                header.innerHTML = `
+                    <div style="font-size: 1.2em; font-weight: bold; color: #333; margin-right: auto;">Olá, Dr.(a) ${vetNome}!</div>
+                    <a href="pagina-veterinarios.html">Painel</a>
+                    <a href="#" id="logout-btn" class="logout-button">Sair</a>
+                `;
+                // Mostra controlos se for Vet
+                document.getElementById('add-history-form').style.display = 'block';
+                document.querySelectorAll('.coluna-acao').forEach(el => el.style.display = 'table-cell');
+
+            } else if (donoNome) {
+                isVet = false;
+                header.innerHTML = `
+                    <a href="lista-veterinarios.html">Veterinaios</a>
+                    <a href="perfis-pets.html">PETS</a>
+                    <span class="saudacao-usuario">Olá, ${donoNome}!</span>
+                    <a href="#" id="logout-btn" class="logout-button">Sair</a>
+                `;
+                // Controlos permanecem escondidos
+            } else {
+                alert('Acesso negado.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('logout-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.clear();
+                window.location.href = 'index.html';
+            });
+
+            // 2. Carrega Pet
+            const urlParams = new URLSearchParams(window.location.search);
+            currentPetId = urlParams.get('petId');
+
+            if (!currentPetId) {
+                showError("ID do pet não encontrado.");
+                return;
+            }
+
+            await fetchPetData();
+        });
+
+        async function fetchPetData() {
+            try {
+                const docRef = doc(db, "pets", currentPetId);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    currentPetData = docSnap.data();
+                    
+                    // --- MUDANÇA AQUI: Configura o link de voltar ---
+                    configurarBotaoVoltar(currentPetData.donoId);
+                    // ------------------------------------------------
+
+                    fillPetHeader(currentPetData);
+                    renderHistoryTable(currentPetData.historico || [], isVet);
+                } else {
+                    showError("Pet não encontrado.");
+                }
+            } catch (error) {
+                console.error(error);
+                showError("Erro de conexão.");
+            }
+        }
+
+        // --- Função do botão Voltar ---
+        function configurarBotaoVoltar(donoId) {
+            const linkVoltar = document.getElementById('link-voltar');
+            
+            if (isVet) {
+                // Se é Vet, volta para o detalhe do dono
+                linkVoltar.href = `detalhe-dono-vet.html?donoId=${donoId}`;
+            } else {
+                // Se é Dono, volta para os seus pets
+                linkVoltar.href = 'perfis-pets.html';
+            }
+        }
+        // ------------------------------
+
+        function fillPetHeader(pet) {
+            document.getElementById('pet-nome-hist').textContent = pet.nome;
+            const container = document.getElementById('pet-foto-container-hist');
+            container.innerHTML = (pet.foto) 
+                ? `<img src="${pet.foto}" alt="Foto" id="pet-foto-hist">`
+                : `<div id="pet-foto-placeholder-hist">FOTO</div>`;
+            
+            document.getElementById('pet-header-content').style.display = 'flex';
+            document.getElementById('history-content').style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+        }
+
+        function showError(msg) {
+            document.getElementById('pet-header-content').style.display = 'none';
+            document.getElementById('history-content').style.display = 'none';
+            const err = document.getElementById('error-message');
+            err.textContent = msg;
+            err.style.display = 'block';
+        }
+
+        function renderHistoryTable(historico, isVetUser) {
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = '';
+
+            if (historico.length === 0) {
+                const colspan = isVetUser ? 5 : 4;
+                tbody.innerHTML = `<tr><td colspan="${colspan}" style="text-align: center;">Nenhuma entrada no histórico.</td></tr>`;
+                return;
+            }
+
+            historico.forEach((entry, index) => {
+                const row = document.createElement('tr');
+                let actionCell = '';
+                
+                if (isVetUser) {
+                    actionCell = `<td><button class="remove-history-btn" data-index="${index}">Remover</button></td>`;
+                }
+
+                row.innerHTML = `
+                    <td>${formatDate(entry.data)}</td>
+                    <td>${entry.sintomas}</td>
+                    <td>${entry.diagnostico}</td>
+                    <td>${entry.medicacao}</td>
+                    ${actionCell}
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        document.getElementById('add-history-form').addEventListener('submit', async (e) => {
+            if (!isVet) return;
+            e.preventDefault();
+
+            const newEntry = {
+                data: document.getElementById('hist-data').value,
+                sintomas: document.getElementById('hist-sintomas').value || 'N/A',
+                diagnostico: document.getElementById('hist-diag').value || 'N/A',
+                medicacao: document.getElementById('hist-med').value || 'N/A'
+            };
+
+            if (!currentPetData.historico) currentPetData.historico = [];
+            currentPetData.historico.unshift(newEntry); 
+
+            try {
+                await updateDoc(doc(db, "pets", currentPetId), {
+                    historico: currentPetData.historico
+                });
+                renderHistoryTable(currentPetData.historico, true);
+                e.target.reset();
+            } catch (error) {
+                alert("Erro ao salvar histórico.");
+            }
+        });
+
+        document.getElementById('history-table-body').addEventListener('click', async (e) => {
+            if (!isVet) return;
+            if (e.target.classList.contains('remove-history-btn')) {
+                const index = e.target.getAttribute('data-index');
+                if (confirm("Remover esta entrada?")) {
+                    currentPetData.historico.splice(index, 1);
+                    
+                    try {
+                        await updateDoc(doc(db, "pets", currentPetId), {
+                            historico: currentPetData.historico
+                        });
+                        renderHistoryTable(currentPetData.historico, true);
+                    } catch (error) {
+                        alert("Erro ao remover.");
+                    }
+                }
+            }
+        });
+
+        function formatDate(dateString) {
+            if (!dateString || dateString === 'N/A') return 'N/A';
+            const [year, month, day] = dateString.split('-');
+            return `${day}/${month}/${year}`;
+        }
+    </script>
+</body>
+</html>

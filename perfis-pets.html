@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfis dos Pets</title>
+    <style>
+        /* (MANTENHA O SEU CSS - Sem alterações) */
+        body { font-family: Arial, sans-serif; background-color: #ffffff; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: #e6f0ff; padding: 15px 30px; display: flex; justify-content: flex-end; align-items: center; }
+        header a { text-decoration: none; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 15px; padding: 10px 20px; margin-left: 10px; border-radius: 30px; cursor: pointer; transition: all 0.3s ease; }
+        header a:hover { background-color: #3b82f6; color: #ffffff; }
+        header span.saudacao-usuario { font-weight: bold; color: #333; font-size: 15px; margin-left: 10px; padding: 10px 20px; background-color: #f0f0f0; border-radius: 30px; }
+        header a.logout-button { background-color: #f44336; border-color: #f44336; color: white; }
+        header a.logout-button:hover { background-color: #d32f2f; }
+        main { flex: 1; padding: 40px 20px; background-color: #f9f9f9; }
+        .page-title { text-align: center; font-size: 2.5em; color: #333; font-family: 'Arial Black', Arial, sans-serif; margin-bottom: 30px; }
+        #container-pets { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; max-width: 1200px; margin: 0 auto; }
+        #container-pets p { font-size: 1.2em; color: #777; }
+        .pet-card { background-color: #e6f0ff; border-radius: 20px; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1); width: 300px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
+        .pet-photo, .pet-photo-placeholder { width: 120px; height: 120px; border: 4px solid #ffffff; border-radius: 50%; margin-bottom: 15px; }
+        .pet-photo { object-fit: cover; }
+        .pet-photo-placeholder { background-color: #cddff8; display: flex; justify-content: center; align-items: center; font-size: 14px; color: #0d47a1; font-weight: bold; }
+        .pet-info { text-align: center; width: 100%; }
+        .pet-name { font-size: 2em; font-weight: bold; color: #333; margin: 0 0 5px 0; }
+        .pet-details { font-size: 1em; color: #1a237e; margin: 3px 0; font-weight: bold; }
+        .pet-card hr { border: 0; height: 2px; background-color: #ffffff; width: 80%; margin: 20px 0; }
+        .pet-actions { display: flex; flex-direction: column; width: 100%; gap: 10px; }
+        .pet-actions a, .pet-actions button { text-decoration: none; text-align: center; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 15px; padding: 10px 15px; border-radius: 30px; cursor: pointer; transition: all 0.3s ease; }
+        .pet-actions a:hover, .pet-actions button:hover { background-color: #3b82f6; color: #ffffff; }
+        .pet-actions .remove-btn { background-color: #fbe9e7; border-color: #f44336; color: #f44336; }
+        .pet-actions .remove-btn:hover { background-color: #f44336; color: #ffffff; }
+        footer { background-color: #0d47a1; color: #ffffff; text-align: center; padding: 50px; }
+        footer h2 { font-size: 3.5em; font-family: 'Arial Black', Arial, sans-serif; margin: 0; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        <a href="lista-veterinarios.html">Veterinaios</a>
+        <a href="perfis-pets.html">PETS</a>
+        <a href="cadastro-pet.html">Cadastro pet</a>
+    </header>
+
+    <main>
+        <h1 class="page-title">Meus Pets</h1>
+        <div id="container-pets">
+            <p>Carregando seus pets...</p>
+        </div>
+    </main>
+
+    <footer>
+        <h2>Rodapé aqui</h2>
+    </footer>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, query, where, getDocs, doc, deleteDoc } 
+        from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        let donoLogadoID = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Verifica Login
+            const nomeUsuario = localStorage.getItem('usuarioLogado');
+            donoLogadoID = localStorage.getItem('usuarioLogadoID');
+
+            if (nomeUsuario && donoLogadoID) {
+                const header = document.getElementById('main-header');
+                const saudacao = document.createElement('span');
+                saudacao.textContent = `Olá, ${nomeUsuario}!`;
+                saudacao.className = 'saudacao-usuario'; 
+                const botaoSair = document.createElement('a'); 
+                botaoSair.textContent = 'Sair';
+                botaoSair.href = '#';
+                botaoSair.className = 'logout-button'; 
+                
+                botaoSair.onclick = function() {
+                    localStorage.removeItem('usuarioLogado'); 
+                    localStorage.removeItem('usuarioLogadoID');
+                    window.location.href = 'index.html'; 
+                };
+                header.appendChild(saudacao); 
+                header.appendChild(botaoSair);
+
+                // Carrega os pets do Firebase
+                carregarPets();
+
+            } else {
+                alert('Acesso negado. Por favor, faça o login.');
+                window.location.href = 'login-dono-pet.html';
+            }
+        });
+
+        async function carregarPets() {
+            const container = document.getElementById('container-pets');
+            
+            try {
+                // 2. Busca no Firebase APENAS os pets deste dono
+                const q = query(collection(db, "pets"), where("donoId", "==", donoLogadoID));
+                const querySnapshot = await getDocs(q);
+
+                container.innerHTML = ''; // Limpa o loading
+
+                if (querySnapshot.empty) {
+                    container.innerHTML = '<p>Você ainda não cadastrou nenhum pet.</p>';
+                    return;
+                }
+
+                // 3. Cria os cards
+                querySnapshot.forEach((docSnapshot) => {
+                    const pet = docSnapshot.data();
+                    const petId = docSnapshot.id; // ID do documento no Firebase
+
+                    const card = document.createElement('div');
+                    card.className = 'pet-card';
+                    // Adiciona ID para facilitar remoção visual
+                    card.id = `card-${petId}`; 
+
+                    let fotoHtml = (pet.foto)
+                        ? `<img src="${pet.foto}" alt="Foto de ${pet.nome}" class="pet-photo">`
+                        : `<div class="pet-photo-placeholder">FOTO</div>`;
+
+                    card.innerHTML = `
+                        ${fotoHtml} 
+                        <div class="pet-info">
+                            <h2 class="pet-name">${pet.nome}</h2>
+                            <p class="pet-details">Raça: ${pet.raca}</p>
+                            <p class="pet-details">Apelido: ${pet.apelido || 'N/A'}</p>
+                            <p class="pet-details">Peso: ${pet.peso} kg</p>
+                            <p class="pet-details">Nascimento: ${pet.dataNascimento || 'N/A'}</p>
+                        </div>
+                        <hr>
+                        <div class="pet-actions">
+                            <a href="pagina-carteirinha.html?petId=${petId}">carteirinha</a>
+                            <a href="historico-medico.html?petId=${petId}">histórico médico</a>
+                            <button class="remove-btn" data-id="${petId}">remover</button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                // 4. Configura botões de remover (Delegação de Evento)
+                container.addEventListener('click', async function(event) {
+                    if (event.target.classList.contains('remove-btn')) {
+                        const idParaRemover = event.target.getAttribute('data-id');
+                        
+                        if (confirm('Tem certeza que deseja remover este pet do banco de dados?')) {
+                            try {
+                                // Remove do Firebase
+                                await deleteDoc(doc(db, "pets", idParaRemover));
+                                
+                                // Remove da tela
+                                const cardRemover = document.getElementById(`card-${idParaRemover}`);
+                                if (cardRemover) cardRemover.remove();
+                                
+                                // Se não sobrar nenhum, mostra mensagem
+                                if (container.children.length === 0) {
+                                    container.innerHTML = '<p>Você ainda não cadastrou nenhum pet.</p>';
+                                }
+                            } catch (e) {
+                                console.error("Erro ao remover:", e);
+                                alert("Erro ao remover pet.");
+                            }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error("Erro ao carregar pets:", error);
+                container.innerHTML = '<p>Erro ao carregar seus pets.</p>';
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhe do Cliente - Pets</title>
+    <style>
+        /* (MANTENHA O SEU CSS - Sem alterações) */
+        body { font-family: Arial, sans-serif; background-color: #ffffff; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: #ffffff; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f0f0; }
+        .vet-greeting { font-size: 1.5em; color: #333; font-weight: bold; }
+        .vet-nav { display: flex; align-items: center; }
+        .vet-nav a { text-decoration: none; color: #3b82f6; font-weight: bold; font-size: 1.2em; padding: 10px 20px; border-radius: 30px; transition: all 0.3s ease; }
+        .vet-nav a:hover { background-color: #e6f0ff; }
+        .vet-nav a.logout-button { background-color: #f44336; border-color: #f44336; color: white; margin-left: 15px; }
+        .vet-nav a.logout-button:hover { background-color: #d32f2f; }
+        main { flex: 1; padding: 40px 20px; background-color: #f9f9f9; }
+        .page-header { max-width: 1200px; margin: 0 auto 30px auto; text-align: center; }
+        .page-title { font-size: 2.5em; color: #333; font-family: 'Arial Black', Arial, sans-serif; margin-bottom: 5px; }
+        .page-subtitle { font-size: 1.2em; color: #555; margin: 0; }
+        #container-pets-do-dono { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; max-width: 1200px; margin: 0 auto; }
+        #container-pets-do-dono p { font-size: 1.2em; color: #777; }
+        .pet-card { background-color: #e6f0ff; border-radius: 20px; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1); width: 300px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
+        .pet-photo, .pet-photo-placeholder { width: 120px; height: 120px; border: 4px solid #ffffff; border-radius: 50%; margin-bottom: 15px; }
+        .pet-photo { object-fit: cover; }
+        .pet-photo-placeholder { background-color: #cddff8; display: flex; justify-content: center; align-items: center; font-size: 14px; color: #0d47a1; font-weight: bold; }
+        .pet-info { text-align: center; width: 100%; }
+        .pet-name { font-size: 2em; font-weight: bold; color: #333; margin: 0 0 5px 0; }
+        .pet-details { font-size: 1em; color: #1a237e; margin: 3px 0; font-weight: bold; }
+        .pet-card hr { border: 0; height: 2px; background-color: #ffffff; width: 80%; margin: 20px 0; }
+        .pet-actions { display: flex; flex-direction: column; width: 100%; gap: 10px; }
+        .pet-actions a { text-decoration: none; text-align: center; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 15px; padding: 10px 15px; border-radius: 30px; cursor: pointer; transition: all 0.3s ease; }
+        .pet-actions a:hover { background-color: #3b82f6; color: #ffffff; }
+        footer { background-color: #0d47a1; color: #ffffff; text-align: center; padding: 50px; }
+        footer h2 { font-size: 3.5em; font-family: 'Arial Black', Arial, sans-serif; margin: 0; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header id="main-header-vet">
+        <div id="vet-greeting">Olá, Dr.(a)!</div>
+        <nav class="vet-nav" id="vet-nav-links">
+            <a href="pagina-veterinarios.html">Painel Clientes</a>
+            <a href="agenda-veterinarios.html">Agenda</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="page-header">
+            <h1 class="page-title" id="dono-nome-titulo">Carregando...</h1>
+            <p class="page-subtitle">Selecione um pet para ver o histórico ou a carteirinha.</p>
+        </div>
+        <div id="container-pets-do-dono"></div>
+    </main>
+
+    <footer>
+        <h2>Rodapé aqui</h2>
+    </footer>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { doc, getDoc, collection, query, where, getDocs } 
+        from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verifica Login
+            const vetNome = localStorage.getItem('vetLogado');
+            if (vetNome) {
+                document.getElementById('vet-greeting').textContent = `Olá, Dr.(a) ${vetNome}!`;
+                // (Adicionar botão sair igual ao anterior)
+            } else {
+                window.location.href = 'login-veterinario.html';
+                return;
+            }
+
+            carregarDados();
+        });
+
+        async function carregarDados() {
+            const container = document.getElementById('container-pets-do-dono');
+            const tituloDono = document.getElementById('dono-nome-titulo');
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const donoId = urlParams.get('donoId');
+
+            if (!donoId) {
+                tituloDono.textContent = "Erro";
+                container.innerHTML = "<p>ID do dono não especificado.</p>";
+                return;
+            }
+
+            try {
+                // 1. Buscar Nome do Dono
+                const donoRef = doc(db, "donos", donoId);
+                const donoSnap = await getDoc(donoRef);
+                
+                if (donoSnap.exists()) {
+                    tituloDono.textContent = `Pets de ${donoSnap.data().nome}`;
+                } else {
+                    tituloDono.textContent = "Dono não encontrado";
+                }
+
+                // 2. Buscar Pets deste Dono
+                // Tradução: "Selecione na coleção 'pets' onde 'donoId' é igual ao ID da URL"
+                const petsRef = collection(db, "pets");
+                const q = query(petsRef, where("donoId", "==", donoId));
+                const querySnapshot = await getDocs(q);
+
+                container.innerHTML = '';
+
+                if (querySnapshot.empty) {
+                    container.innerHTML = '<p>Este dono ainda não cadastrou nenhum pet.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const pet = doc.data();
+                    const petId = doc.id;
+
+                    const card = document.createElement('div');
+                    card.className = 'pet-card';
+
+                    let fotoHtml = (pet.foto)
+                        ? `<img src="${pet.foto}" alt="Foto de ${pet.nome}" class="pet-photo">`
+                        : `<div class="pet-photo-placeholder">FOTO</div>`;
+
+                    card.innerHTML = `
+                        ${fotoHtml} 
+                        <div class="pet-info">
+                            <h2 class="pet-name">${pet.nome}</h2>
+                            <p class="pet-details">Raça: ${pet.raca}</p>
+                            <p class="pet-details">Peso: ${pet.peso} kg</p>
+                        </div>
+                        <hr>
+                        <div class="pet-actions">
+                            <a href="pagina-carteirinha.html?petId=${petId}">Carteirinha</a>
+                            <a href="historico-medico.html?petId=${petId}">Histórico Médico</a>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error("Erro ao carregar dados:", error);
+                tituloDono.textContent = "Erro";
+                container.innerHTML = "<p>Erro ao conectar com o banco de dados.</p>";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encontre um Veterinário</title>
+    <style>
+        /* (MANTENHA O CSS IGUAL) */
+        body { font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: #e6f0ff; padding: 15px 30px; display: flex; justify-content: flex-end; align-items: center; }
+        header a { text-decoration: none; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 15px; padding: 10px 20px; margin-left: 10px; border-radius: 30px; cursor: pointer; transition: all 0.3s ease; }
+        header a:hover { background-color: #3b82f6; color: #ffffff; }
+        header span.saudacao-usuario { font-weight: bold; color: #333; font-size: 15px; margin-left: 10px; padding: 10px 20px; background-color: #f0f0f0; border-radius: 30px; }
+        header a.logout-button { background-color: #f44336; border-color: #f44336; color: white; }
+        header a:hover.logout-button { background-color: #d32f2f; }
+        main { flex: 1; padding: 40px 20px; }
+        .page-title { text-align: center; font-size: 2.5em; color: #333; font-family: 'Arial Black', Arial, sans-serif; margin-bottom: 30px; }
+        #container-vets { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; max-width: 1200px; margin: 0 auto; }
+        #container-vets p { font-size: 1.2em; color: #777; }
+        .vet-card { background-color: #ffffff; border-radius: 20px; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1); width: 320px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; border-top: 10px solid #0d47a1; }
+        .vet-photo-placeholder { width: 120px; height: 120px; border: 4px solid #e6f0ff; background-color: #cddff8; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 14px; color: #0d47a1; font-weight: bold; margin-bottom: 15px; }
+        .vet-info { text-align: center; width: 100%; }
+        .vet-name { font-size: 1.8em; font-weight: bold; color: #333; margin: 0 0 5px 0; }
+        .vet-specialty { font-size: 1.1em; color: #3b82f6; margin: 3px 0; font-weight: bold; font-style: italic; }
+        .vet-crmv { font-size: 0.9em; color: #555; margin: 10px 0 0 0; }
+        .vet-card hr { border: 0; height: 1px; background-color: #eee; width: 90%; margin: 20px 0; }
+        
+        .agenda-button { text-decoration: none; text-align: center; background-color: #3b82f6; border: 2px solid #3b82f6; color: #ffffff; font-weight: bold; font-size: 16px; padding: 12px 15px; border-radius: 30px; cursor: pointer; transition: all 0.3s ease; width: 100%; margin-bottom: 10px; }
+        .agenda-button:hover { background-color: #2563eb; }
+        
+        /* --- NOVO BOTÃO WHATSAPP --- */
+        .whatsapp-button {
+            text-decoration: none;
+            text-align: center;
+            background-color: #25D366; /* Cor oficial do WhatsApp */
+            border: 2px solid #25D366; 
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 12px 15px;
+            border-radius: 30px; 
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .whatsapp-button:hover {
+            background-color: #128C7E;
+        }
+        
+        footer { background-color: #0d47a1; color: #ffffff; text-align: center; padding: 50px; }
+        footer h2 { font-size: 3.5em; font-family: 'Arial Black', Arial, sans-serif; margin: 0; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header id="main-header"></header>
+
+    <main>
+        <h1 class="page-title">Veterinários Cadastrados</h1>
+        <div id="container-vets">
+            <p>Carregando lista...</p>
+        </div>
+    </main>
+
+    <footer>
+        <h2>Rodapé aqui</h2>
+    </footer>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, getDocs } 
+        from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const nomeUsuario = localStorage.getItem('usuarioLogado');
+            if (nomeUsuario) {
+                const header = document.getElementById('main-header');
+                header.innerHTML = `
+                    <a href="lista-veterinarios.html" style="background-color: #fff; color: #3b82f6;">Veterinaios</a>
+                    <a href="perfis-pets.html">PETS</a>
+                    <a href="cadastro-pet.html">Cadastro pet</a>
+                    <span class="saudacao-usuario">Olá, ${nomeUsuario}!</span>
+                    <a href="#" id="logout-btn" class="logout-button">Sair</a>
+                `;
+                document.getElementById('logout-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    localStorage.clear();
+                    window.location.href = 'index.html'; 
+                });
+            } else {
+                alert('Acesso negado.');
+                window.location.href = 'login-dono-pet.html';
+                return;
+            }
+
+            carregarVeterinarios();
+        });
+
+        async function carregarVeterinarios() {
+            const container = document.getElementById('container-vets');
+            
+            try {
+                const querySnapshot = await getDocs(collection(db, "veterinarios"));
+
+                container.innerHTML = ''; 
+
+                if (querySnapshot.empty) {
+                    container.innerHTML = '<p>Nenhum veterinário cadastrado.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const vet = doc.data();
+                    const vetId = doc.id;
+                    const fotoHtml = `<div class="vet-photo-placeholder">FOTO</div>`;
+
+                    // Lógica do WhatsApp
+                    let zapButton = '';
+                    if (vet.telefone) {
+                        // Cria o link do WhatsApp API
+                        // Exemplo: https://wa.me/5511999999999
+                        const linkZap = `https://wa.me/55${vet.telefone}?text=Olá Dr(a). ${vet.nome}, gostaria de agendar uma consulta.`;
+                        zapButton = `<a href="${linkZap}" target="_blank" class="whatsapp-button">Chamar no WhatsApp</a>`;
+                    }
+
+                    const card = document.createElement('div');
+                    card.className = 'vet-card';
+
+                    card.innerHTML = `
+                        ${fotoHtml}
+                        <div class="vet-info">
+                            <h2 class="vet-name">${vet.nome}</h2>
+                            <p class="vet-specialty">${vet.especialidade}</p>
+                            <p class="vet-crmv">CRMV: ${vet.crmv}</p>
+                        </div>
+                        <hr>
+                        <a href="agenda-publica-vet.html?vetId=${vetId}" class="agenda-button">Ver Agenda</a>
+                        ${zapButton} `;
+                    
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<p>Erro ao carregar veterinários.</p>';
+            }
+        }
+    </script>
+</body>
+</html>

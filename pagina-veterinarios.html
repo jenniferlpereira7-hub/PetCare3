@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Veterinário - Clientes</title>
+    <style>
+        /* (MANTENHA O SEU CSS AQUI - Sem alterações) */
+        body { font-family: Arial, sans-serif; background-color: #ffffff; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: #ffffff; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f0f0; }
+        .vet-greeting { font-size: 1.5em; color: #333; font-weight: bold; }
+        .vet-nav { display: flex; align-items: center; }
+        .vet-nav a { text-decoration: none; color: #3b82f6; font-weight: bold; font-size: 1.2em; padding: 10px 20px; border-radius: 30px; transition: all 0.3s ease; }
+        .vet-nav a:hover { background-color: #e6f0ff; }
+        .vet-nav a.logout-button { background-color: #f44336; border-color: #f44336; color: white; margin-left: 15px; }
+        .vet-nav a.logout-button:hover { background-color: #d32f2f; }
+        main { flex: 1; padding: 40px; background-color: #e6f0ff; }
+        #container-donos-vet { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 900px; margin: 0 auto; }
+        #container-donos-vet p { font-size: 1.2em; color: #777; background-color: #fff; padding: 20px; border-radius: 15px; }
+        .owner-list-item { background-color: #ffffff; border-radius: 20px; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1); width: 100%; padding: 20px; box-sizing: border-box; display: flex; align-items: center; gap: 25px; }
+        .owner-info-vet { flex-grow: 1; }
+        .owner-info-vet .owner-name { font-size: 1.8em; font-weight: bold; color: #333; margin: 0 0 5px 0; }
+        .owner-info-vet .owner-email { font-size: 1.1em; color: #555; margin: 0; }
+        .pets-button { text-decoration: none; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 15px; padding: 10px 25px; border-radius: 30px; cursor: pointer; transition: all 0.3s ease; white-space: nowrap; flex-shrink: 0; }
+        .pets-button:hover { background-color: #3b82f6; color: #ffffff; }
+        footer { background-color: #0d47a1; color: #ffffff; text-align: center; padding: 50px; }
+        footer h2 { font-size: 3.5em; font-family: 'Arial Black', Arial, sans-serif; margin: 0; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header id="main-header-vet">
+        <div id="vet-greeting">Olá, Dr.(a)!</div>
+        <nav class="vet-nav" id="vet-nav-links">
+            <a href="agenda-veterinarios.html">Agenda</a>
+        </nav>
+    </header>
+
+    <main>
+        <div id="container-donos-vet">
+            <p>Carregando clientes...</p>
+        </div>
+    </main>
+
+    <footer>
+        <h2>Rodapé aqui</h2>
+    </footer>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, getDocs } 
+        from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        // 1. Verifica Login (usando localStorage apenas para sessão local)
+        document.addEventListener('DOMContentLoaded', function() {
+            const vetNome = localStorage.getItem('vetLogado');
+            
+            if (vetNome) {
+                document.getElementById('vet-greeting').textContent = `Olá, Dr.(a) ${vetNome}!`;
+                
+                const navLinks = document.getElementById('vet-nav-links');
+                const botaoSair = document.createElement('a'); 
+                botaoSair.textContent = 'Sair';
+                botaoSair.href = '#';
+                botaoSair.className = 'logout-button'; 
+                
+                botaoSair.onclick = function() {
+                    localStorage.removeItem('vetLogado'); 
+                    localStorage.removeItem('vetLogadoID');
+                    window.location.href = 'login-veterinario.html'; 
+                };
+                navLinks.appendChild(botaoSair);
+            } else {
+                window.location.href = 'login-veterinario.html';
+            }
+
+            // Carregar lista do Firebase
+            carregarDonos();
+        });
+
+        async function carregarDonos() {
+            const container = document.getElementById('container-donos-vet');
+            
+            try {
+                // Busca a coleção 'donos' no Firestore
+                const querySnapshot = await getDocs(collection(db, "donos"));
+                
+                container.innerHTML = ''; // Limpa o "Carregando..."
+
+                if (querySnapshot.empty) {
+                    container.innerHTML = '<p>Nenhum cliente encontrado.</p>';
+                    return;
+                }
+
+                // Para cada dono encontrado no banco...
+                querySnapshot.forEach((doc) => {
+                    const dono = doc.data(); // Dados (nome, email)
+                    const donoId = doc.id;   // ID do documento
+
+                    const card = document.createElement('div');
+                    card.className = 'owner-list-item';
+
+                    card.innerHTML = `
+                        <div class="owner-info-vet">
+                            <h3 class="owner-name">${dono.nome}</h3>
+                            <p class="owner-email">${dono.email}</p>
+                        </div>
+                        <a href="detalhe-dono-vet.html?donoId=${donoId}" class="pets-button">Ver Pets</a>
+                    `;
+                    
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error("Erro ao carregar donos:", error);
+                container.innerHTML = '<p>Erro ao carregar lista de clientes.</p>';
+            }
+        }
+    </script>
+</body>
+</html>

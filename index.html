@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escolha seu Login</title>
+    <style>
+        /* CSS para estilizar a página */
+        /* Antes: body { font-family: Arial, sans-serif; background-color: #ffffff; ... } */
+body {
+    /* Troque Arial por uma fonte de sistema moderna, rápida e limpa */
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    /* Fundo um pouco mais suave que branco puro */
+    background-color: #f7f9fc; 
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden; 
+}
+
+/* Container de Login */
+.login-box {
+    /* Antes: background-color: #e6f0ff; */
+    /* Use branco puro ou um cinza muito claro para o conteúdo, parece mais profissional */
+    background-color: #ffffff; 
+    border-radius: 12px; /* Reduza um pouco o border-radius para ser menos "fofo" */
+    padding: 30px; 
+    width: 320px; 
+    /* Sombra mais suave e moderna: box-shadow: horizontal vertical desfoque espalhamento cor; */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); 
+    position: relative;
+    margin-top: -10px;
+    border: 1px solid #e0e0e0; /* Adicionar uma borda fina para definição */
+}
+
+/* Título */
+.box-title {
+    /* Antes: color: #3b82f6; */
+    color: #333; /* Cor mais escura para melhor contraste */
+    font-size: 2.2em;
+    margin-bottom: 20px;
+    font-weight: 600; /* Use um peso de fonte que funcione com a nova tipografia */
+}
+        /* Container principal que centraliza o conteúdo */
+        .login-container {
+            position: relative;
+            text-align: center;
+            z-index: 1;
+        }
+
+        /* Imagem do gato dormindo */
+        .cat-image {
+            width: 220px; /* Ajuste o tamanho conforme sua imagem */
+            position: relative;
+            z-index: 2;
+            /* Faz o gato "subir" para ficar em cima da caixa */
+            top: 50px; 
+            margin-bottom: -40px; /* Puxa a caixa de login para cima */
+        }
+
+        /* A caixa azul claro */
+        .login-box {
+            background-color: #e6f0ff; /* Azul claro do fundo */
+            border-radius: 25px;
+            padding: 70px 50px 40px 50px; /* Mais espaço no topo para o gato */
+            width: 320px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Estilo dos botões */
+        .login-button {
+            display: block;
+            text-decoration: none;
+            background-color: #ffffff;
+            border: 2px solid #3b82f6; /* Azul médio */
+            color: #3b82f6;
+            font-weight: bold;
+            font-size: 18px;
+            padding: 14px 0;
+            margin: 20px 0;
+            border-radius: 30px; /* Botões bem arredondados */
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-button:hover {
+            background-color: #3b82f6;
+            color: #ffffff;
+        }
+
+        /* --- Imagens Decorativas --- */
+        /* Você precisará ter essas imagens na mesma pasta */
+
+        /* Patinhas no canto inferior esquerdo */
+        .deco-paws-left {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            width: 120px; /* Ajuste o tamanho */
+            opacity: 0.8;
+        }
+
+        /* Animais no canto direito */
+        .deco-animals-right {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 80px; /* Ajuste o tamanho */
+        }
+    </style>
+</head>
+<body>
+
+    <img src="patas.png" alt="Patas de animais" class="deco-paws-left">
+    <img src="animais.png" alt="Animais espiando" class="deco-animals-right">
+
+    <div class="login-container">
+        <img src="gato-dormindo.png" alt="Gato dormindo" class="cat-image">
+        
+        <div class="login-box">
+            <a href="login-veterinario.html" class="login-button">Veterinário</a>
+            <a href="login-dono-pet.html" class="login-button">Dono do Pet</a>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Pet</title>
+    <style>
+        /* (MANTENHA O SEU CSS - Sem alterações) */
+        body { font-family: Arial, sans-serif; background-color: #ffffff; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; position: relative; overflow-x: hidden; }
+        header { background-color: #e6f0ff; padding: 15px 30px; display: flex; justify-content: flex-end; align-items: center; width: 100%; box-sizing: border-box; z-index: 10; }
+        header a { text-decoration: none; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 15px; padding: 10px 20px; margin-left: 10px; border-radius: 30px; cursor: pointer; transition: all 0.3s ease; }
+        header a:hover { background-color: #3b82f6; color: #ffffff; }
+        header span.saudacao-usuario { font-weight: bold; color: #333; font-size: 15px; margin-left: 10px; padding: 10px 20px; background-color: #f0f0f0; border-radius: 30px; }
+        header a.logout-button { background-color: #f44336; border-color: #f44336; color: white; }
+        header a.logout-button:hover { background-color: #d32f2f; }
+        main { flex: 1; display: flex; justify-content: center; align-items: center; padding: 50px 20px; z-index: 5; }
+        .form-container { background-color: #ffffff; border-radius: 25px; padding: 30px 40px; width: 100%; max-width: 450px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); text-align: center; }
+        .form-container h1 { color: #333; font-size: 2.5em; margin-bottom: 25px; font-family: 'Arial Black', Arial, sans-serif; }
+        .form-input { display: block; width: 100%; background-color: #ffffff; border: 2px solid #3b82f6; color: #555; font-weight: bold; font-size: 16px; padding: 14px 20px; margin: 18px 0; border-radius: 30px; box-sizing: border-box; -webkit-appearance: none; -moz-appearance: none; appearance: none; }
+        .form-input::placeholder { color: #3b82f6; font-weight: bold; }
+        select.form-input { color: #3b82f6; cursor: pointer; }
+        select.form-input:focus,
+        select.form-input:valid { color: #555; }
+        option { color: #555; font-weight: bold; }
+        .file-upload-section { text-align: left; margin: 20px 0; padding: 15px; border: 2px dashed #3b82f6; border-radius: 15px; background-color: #f9faff; }
+        .file-upload-section h3 { margin: 0 0 10px 0; color: #333; }
+        input[type="file"] { display: none; }
+        .file-upload-label { display: inline-block; background-color: #3b82f6; color: white; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: background-color 0.3s ease; }
+        .file-upload-label:hover { background-color: #2563eb; }
+        #image-preview { max-width: 120px; max-height: 120px; border-radius: 10px; border: 2px solid #ddd; margin-top: 15px; display: none; object-fit: cover; }
+        .submit-btn { background-color: #3b82f6; color: white; font-weight: bold; font-size: 18px; padding: 14px 0; margin-top: 20px; border: none; border-radius: 30px; width: 100%; cursor: pointer; transition: background-color 0.3s ease; }
+        .submit-btn:hover { background-color: #2563eb; }
+        footer { background-color: #0d47a1; color: #ffffff; text-align: center; padding: 50px; width: 100%; box-sizing: border-box; z-index: 10; }
+        footer h2 { font-size: 3.5em; font-family: 'Arial Black', Arial, sans-serif; margin: 0; text-transform: uppercase; }
+        .deco-dog { position: absolute; top: 100px; left: 30px; width: 150px; z-index: 0; opacity: 0.8; }
+        .deco-cat { position: absolute; bottom: 150px; right: 40px; width: 130px; z-index: 0; opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <img src="cachorro-topo-esquerda.png" alt="Cachorro decorativo" class="deco-dog">
+    <img src="gato-baixo-direita.png" alt="Gato decorativo" class="deco-cat">
+
+    <header id="main-header">
+        <a href="lista-veterinarios.html">Veterinaios</a>
+        <a href="perfis-pets.html">PETS</a>
+        <a href="cadastro-pet.html">Cadastro pet</a>
+    </header>
+
+    <main>
+        <div class="form-container">
+            <form id="pet-form">
+                <h1>Cadastrar o Pet</h1>
+                <input type="text" id="pet-nome" placeholder="Nome:" class="form-input" required>
+                <input type="text" id="pet-apelido" placeholder="Apelido:" class="form-input">
+                <input type="text" id="pet-raca" placeholder="Raça:" class="form-input" required>
+                <select id="pet-porte" class="form-input" required>
+                    <option value="" disabled selected>Porte:</option>
+                    <option value="Pequeno">Pequeno</option>
+                    <option value="Medio">Medio</option>
+                    <option value="Grande">Grande</option>
+                </select>
+                <input type="number" id="pet-peso" placeholder="Peso: (ex: 5.5)" step="0.1" class="form-input" required>
+                <input type="text" id="pet-data-nasc" placeholder="Data de Nascimento:" 
+                       class="form-input" 
+                       onfocus="(this.type='date')" 
+                       onblur="(this.type='text')">
+                <div class="file-upload-section">
+                    <h3>Foto do Animal:</h3>
+                    <label for="pet-foto" class="file-upload-label">Escolher Foto</label>
+                    <input type="file" id="pet-foto" accept="image/*">
+                    <img id="image-preview" src="" alt="Preview da foto">
+                </div>
+                <button type="submit" class="submit-btn">SALVAR</button>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <h2>Rodapé aqui</h2>
+    </footer>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, addDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        let donoLogadoID = null;
+
+        // Verifica sessão ao carregar
+        document.addEventListener('DOMContentLoaded', function() {
+            const nomeUsuario = localStorage.getItem('usuarioLogado');
+            donoLogadoID = localStorage.getItem('usuarioLogadoID');
+            
+            if (nomeUsuario && donoLogadoID) {
+                const header = document.getElementById('main-header');
+                const saudacao = document.createElement('span');
+                saudacao.textContent = `Olá, ${nomeUsuario}!`;
+                saudacao.className = 'saudacao-usuario';
+                const botaoSair = document.createElement('a'); 
+                botaoSair.textContent = 'Sair';
+                botaoSair.href = '#';
+                botaoSair.className = 'logout-button'; 
+                
+                botaoSair.onclick = function() {
+                    localStorage.removeItem('usuarioLogado'); 
+                    localStorage.removeItem('usuarioLogadoID');
+                    window.location.href = 'index.html'; 
+                };
+                header.appendChild(saudacao);
+                header.appendChild(botaoSair);
+            } else {
+                alert('Acesso negado. Por favor, faça o login.');
+                window.location.href = 'login-dono-pet.html';
+            }
+        });
+
+        // Preview Imagem
+        document.getElementById('pet-foto').addEventListener('change', function(event) {
+            const preview = document.getElementById('image-preview');
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Salvar no FIREBASE
+        const petForm = document.getElementById('pet-form');
+        
+        petForm.addEventListener('submit', async function(event) {
+            event.preventDefault(); 
+
+            if (!donoLogadoID) {
+                alert("Erro de sessão.");
+                return;
+            }
+
+            const btn = document.querySelector('.submit-btn');
+            btn.textContent = "Salvando...";
+            btn.disabled = true;
+
+            const fileInput = document.getElementById('pet-foto');
+            const file = fileInput.files[0];
+
+            const petData = {
+                donoId: donoLogadoID, // ID do Firebase do dono
+                nome: document.getElementById('pet-nome').value,
+                apelido: document.getElementById('pet-apelido').value,
+                raca: document.getElementById('pet-raca').value,
+                porte: document.getElementById('pet-porte').value,
+                peso: document.getElementById('pet-peso').value,
+                dataNascimento: document.getElementById('pet-data-nasc').value,
+                foto: null 
+            };
+
+            const enviarParaFirebase = async (dados) => {
+                try {
+                    // Salva na coleção 'pets'
+                    await addDoc(collection(db, "pets"), dados);
+                    
+                    alert('Pet cadastrado com sucesso!');
+                    window.location.href = 'perfis-pets.html'; 
+                } catch (e) {
+                    console.error("Erro ao salvar: ", e);
+                    alert("Erro ao salvar pet.");
+                    btn.textContent = "SALVAR";
+                    btn.disabled = false;
+                }
+            };
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    petData.foto = e.target.result; // Foto em base64
+                    enviarParaFirebase(petData);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                enviarParaFirebase(petData);
+            }
+        });
+    </script>
+</body>
+</html>

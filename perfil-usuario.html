@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* Layout do Cabeçalho (Início) - Ajustado para alinhar Perfil à esquerda e menu à direita */
+        header { 
+            background-color: #e6f0ff; 
+            padding: 15px 30px; 
+            display: flex; 
+            justify-content: space-between; /* Novo: Alinha itens nas extremidades */
+            align-items: center; 
+        }
+        .header-links-right { /* Novo container para o menu principal */
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .profile-button {
+            text-decoration: none;
+            background-color: #3b82f6; /* Destaque azul para o Perfil */
+            border: 2px solid #3b82f6;
+            color: white !important; 
+            font-weight: bold;
+            font-size: 15px;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .profile-button:hover {
+            background-color: #2563eb;
+        }
+        header a:not(.profile-button) { 
+            text-decoration: none; 
+            background-color: #ffffff; 
+            border: 2px solid #3b82f6; 
+            color: #3b82f6; 
+            font-weight: bold; 
+            font-size: 15px; 
+            padding: 10px 20px; 
+            margin-left: 10px; 
+            border-radius: 30px; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+        }
+        header a:hover:not(.profile-button) { 
+            background-color: #3b82f6; 
+            color: #ffffff; 
+        }
+        span.saudacao-usuario { 
+            font-weight: bold; color: #333; font-size: 15px; 
+            padding: 10px 20px; background-color: #f0f0f0; border-radius: 30px; 
+        }
+        /* Layout do Cabeçalho (Fim) */
+
+        main { flex: 1; padding: 40px 20px; display: flex; justify-content: center; align-items: flex-start; }
+        .page-title { text-align: center; font-size: 2.5em; color: #333; font-family: 'Arial Black', Arial, sans-serif; margin-bottom: 30px; width: 100%; }
+        
+        .profile-box {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            width: 450px;
+            padding: 40px;
+            margin-top: 30px;
+            border-top: 10px solid #0d47a1;
+            text-align: center;
+        }
+        .profile-name {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #3b82f6;
+            margin: 0 0 10px 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .profile-info {
+            text-align: left;
+            margin-top: 20px;
+        }
+        .info-line {
+            font-size: 1.1em;
+            margin: 15px 0;
+            color: #555;
+            padding: 8px;
+            border-radius: 8px;
+            background-color: #e6f0ff;
+        }
+        .info-line strong {
+            color: #333;
+            display: inline-block;
+            width: 120px;
+            font-weight: bold;
+        }
+        
+        .logout-btn-page {
+            background-color: #f44336;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            padding: 14px 0;
+            margin-top: 30px;
+            border: none;
+            border-radius: 30px;
+            width: 100%;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-transform: uppercase;
+        }
+        .logout-btn-page:hover {
+            background-color: #d32f2f;
+        }
+
+        footer { background-color: #0d47a1; color: #ffffff; text-align: center; padding: 50px; margin-top: auto; }
+        footer h2 { font-size: 3.5em; font-family: 'Arial Black', Arial, sans-serif; margin: 0; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header id="main-header"></header>
+
+    <main>
+        <div class="profile-box">
+            <h1 class="page-title">Meu Perfil</h1>
+            <div id="profile-content">
+                <p>Carregando dados...</p>
+            </div>
+            <button id="logout-btn-page" class="logout-btn-page">Sair do Sistema</button>
+        </div>
+    </main>
+
+    <footer>
+        <h2>Rodapé aqui</h2>
+    </footer>
+
+    <script type="module">
+        // Importe apenas o db se for usá-lo, mas para mostrar dados locais não é estritamente necessário
+        // import { db } from './firebase-config.js'; 
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Lógica do Cabeçalho
+            const nomeDono = localStorage.getItem('usuarioLogado');
+            const nomeVet = localStorage.getItem('vetNomeLogado');
+            const nomeUsuario = nomeDono || nomeVet; 
+
+            if (nomeUsuario) {
+                const header = document.getElementById('main-header');
+                // Estrutura do novo cabeçalho
+                header.innerHTML = `
+                    <a href="perfil-usuario.html" class="profile-button" style="background-color: #2563eb;">Meu Perfil</a>
+                    <div class="header-links-right">
+                        <a href="lista-veterinarios.html">Veterinários</a>
+                        <a href="perfis-pets.html">PETS</a>
+                        <a href="cadastro-pet.html">Cadastrar Pet</a>
+                        <span class="saudacao-usuario">Olá, ${nomeUsuario}!</span>
+                    </div>
+                `;
+                // O botão "Sair" foi removido daqui!
+            } else {
+                alert('Acesso negado. Por favor, faça o login.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // 2. Lógica de Preenchimento do Perfil
+            const contentDiv = document.getElementById('profile-content');
+            
+            // Perfil do DONO DE PET
+            if (nomeDono) {
+                const emailDono = localStorage.getItem('emailLogado') || 'Não disponível';
+                contentDiv.innerHTML = `
+                    <h2 class="profile-name">${nomeDono}</h2>
+                    <div class="profile-info">
+                        <div class="info-line"><strong>Tipo de Conta:</strong> Dono(a) de Pet</div>
+                        <div class="info-line"><strong>Email:</strong> ${emailDono}</div>
+                    </div>
+                `;
+            } 
+            
+            // Perfil do VETERINÁRIO
+            else if (nomeVet) {
+                const emailVet = localStorage.getItem('vetEmailLogado') || 'Não disponível';
+                const crmv = localStorage.getItem('vetCrmvLogado') || 'Não informado';
+                const especialidade = localStorage.getItem('vetEspecialidadeLogado') || 'Não informada';
+
+                contentDiv.innerHTML = `
+                    <h2 class="profile-name">${nomeVet}</h2>
+                    <div class="profile-info">
+                        <div class="info-line"><strong>Tipo de Conta:</strong> Veterinário(a)</div>
+                        <div class="info-line"><strong>Email:</strong> ${emailVet}</div>
+                        <div class="info-line"><strong>CRMV:</strong> ${crmv}</div>
+                        <div class="info-line"><strong>Especialidade:</strong> ${especialidade}</div>
+                    </div>
+                `;
+            } else {
+                // Caso não encontre dados, mas o 'if (nomeUsuario)' acima já deve pegar isso
+                contentDiv.innerHTML = '<p>Erro: Não foi possível carregar os dados do perfil.</p>';
+            }
+
+            // 3. Lógica do Botão Sair
+            document.getElementById('logout-btn-page').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.clear(); // Limpa todas as informações de login
+                alert('Você saiu com segurança.');
+                window.location.href = 'index.html'; 
+            });
+        });
+    </script>
+</body>
+</html>

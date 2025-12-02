@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Veterinário</title>
+    <style>
+        /* (MANTENHA O SEU CSS - Sem alterações) */
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+        body { font-family: Arial, sans-serif; background-color: #ffffff; margin: 0; padding: 0; height: 100vh; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; }
+        .login-container { position: relative; text-align: center; z-index: 1; }
+        .form-title { font-family: 'Pacifico', cursive; font-size: 3em; color: #333; margin-bottom: 0; }
+        .form-box { background-color: #e6f0ff; border-radius: 25px; padding: 25px; width: 320px; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1); position: relative; margin-top: -10px; }
+        .form-input { display: block; width: 100%; background-color: #ffffff; border: 2px solid #3b82f6; color: #555; font-weight: bold; font-size: 16px; padding: 14px 20px; margin: 18px 0; border-radius: 30px; box-sizing: border-box; }
+        .form-input::placeholder { color: #3b82f6; font-weight: bold; }
+        .login-button { background-color: #3b82f6; color: white; font-weight: bold; font-size: 18px; padding: 14px 0; margin-top: 20px; border: none; border-radius: 30px; width: 100%; cursor: pointer; transition: background-color 0.3s ease; text-transform: uppercase; }
+        .login-button:hover { background-color: #2563eb; }
+        .back-button { display: block; text-decoration: none; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 16px; padding: 12px 0; margin: 15px auto 0 auto; border-radius: 30px; width: 100%; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; }
+        .back-button:hover { background-color: #e6f0ff; }
+        .deco-paws-left { position: absolute; bottom: 15px; left: 15px; width: 120px; opacity: 0.8; z-index: 0; }
+        .deco-animals-right { position: absolute; top: 15px; right: 15px; width: 150px; z-index: 0; }
+        .register-link { display: block; margin-top: 20px; color: #3b82f6; font-weight: bold; text-decoration: none; }
+        .register-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <img src="patas-canto-esquerdo.png" alt="Patas" class="deco-paws-left">
+    <img src="animais-topo-direito.png" alt="Animais" class="deco-animals-right">
+
+    <div class="login-container">
+        <h1 class="form-title">Veterinário</h1>
+        
+        <form id="login-form-vet">
+            <div class="form-box">
+                <input type="email" placeholder="Email:" class="form-input" id="vet-email" required>
+                <input type="password" placeholder="Senha:" class="form-input" id="vet-senha" required>
+            </div>
+            <button type="submit" class="login-button">Logar</button>
+        </form>
+
+        <a href="index.html" class="back-button">Voltar</a>
+        <a href="cadastro-veterinario.html" class="register-link">Não tem conta? Cadastre-se</a>
+    </div>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, query, where, getDocs } 
+        from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        const loginForm = document.getElementById('login-form-vet');
+
+        loginForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('vet-email').value;
+            const senha = document.getElementById('vet-senha').value;
+            const btn = document.querySelector('.login-button');
+            
+            btn.textContent = "Entrando...";
+            btn.disabled = true;
+
+            try {
+                // Busca na coleção 'veterinarios'
+                const q = query(collection(db, "veterinarios"), where("email", "==", email));
+                const querySnapshot = await getDocs(q);
+
+                let vetEncontrado = null;
+
+                querySnapshot.forEach((doc) => {
+                    const dados = doc.data();
+                    if (dados.senha === senha) {
+                        vetEncontrado = {
+                            id: doc.id,
+                            nome: dados.nome
+                        };
+                    }
+                });
+
+                if (vetEncontrado) {
+                    localStorage.setItem('vetLogado', vetEncontrado.nome);
+                    localStorage.setItem('vetLogadoID', vetEncontrado.id);
+                    window.location.href = 'pagina-veterinarios.html';
+                } else {
+                    alert('Email ou senha incorretos.');
+                    btn.textContent = "Logar";
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                console.error("Erro no login:", error);
+                alert("Erro de conexão.");
+                btn.textContent = "Logar";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda do Veterinário</title>
+    <style>
+        /* (CSS MANTIDO IGUAL) */
+        body { font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: #e6f0ff; padding: 15px 30px; display: flex; justify-content: flex-end; align-items: center; }
+        header a { text-decoration: none; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 15px; padding: 10px 20px; margin-left: 10px; border-radius: 30px; cursor: pointer; transition: all 0.3s ease; }
+        header a:hover { background-color: #3b82f6; color: #ffffff; }
+        header span.saudacao-usuario { font-weight: bold; color: #333; font-size: 15px; margin-left: 10px; padding: 10px 20px; background-color: #f0f0f0; border-radius: 30px; }
+        header a.logout-button { background-color: #f44336; border-color: #f44336; color: white; }
+        header a:hover.logout-button { background-color: #d32f2f; }
+        main { flex: 1; padding: 40px 20px; }
+        .agenda-container { max-width: 1200px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); overflow: hidden; }
+        .agenda-header { padding: 30px 20px 0 20px; }
+        .agenda-title { text-align: center; font-size: 2.5em; color: #333; font-family: 'Arial Black', Arial, sans-serif; margin: 0; }
+        .agenda-month { text-align: center; font-size: 1.5em; color: #3b82f6; font-weight: bold; margin: 0 0 30px 0; }
+        .agenda-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .agenda-table thead th { background-color: #0d47a1; color: white; padding: 15px; font-size: 1.1em; border: 1px solid #0b3c8a; width: 15%; }
+        .agenda-table thead th:first-child { width: 10%; }
+        .agenda-table tbody tr { border-bottom: 1px solid #ddd; }
+        .agenda-table tbody tr:last-child { border-bottom: none; }
+        .agenda-table tbody td { padding: 8px; vertical-align: top; height: 100px; border-right: 1px solid #eee; }
+        .time-slot { font-weight: bold; color: #333; text-align: center; vertical-align: middle; background-color: #f9f9f9; border-right: 1px solid #ddd; }
+        .appointment { background-color: #fff9c4; border: 1px solid #fbc02d; border-left: 5px solid #f9a825; border-radius: 8px; padding: 8px; font-size: 0.9em; margin-bottom: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .appointment strong { color: #333; display: block; }
+        .appointment span { color: #555; }
+        #error-message { text-align: center; font-size: 1.5em; color: #d32f2f; padding: 40px; }
+        footer { background-color: #0d47a1; color: #ffffff; text-align: center; padding: 50px; }
+        footer h2 { font-size: 3.5em; font-family: 'Arial Black', Arial, sans-serif; margin: 0; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header id="main-header"></header>
+
+    <main>
+        <div class="agenda-container" id="agenda-wrapper">
+            <div class="agenda-header">
+                <h1 class="agenda-title" id="vet-name-title">Carregando...</h1>
+                <h2 class="agenda-month">Novembro 2025</h2>
+            </div>
+            
+            <table class="agenda-table">
+                <thead>
+                    <tr>
+                        <th>Horas</th>
+                        <th>Segunda (17)</th>
+                        <th>Terça (18)</th>
+                        <th>Quarta (19)</th>
+                        <th>Quinta (20)</th>
+                        <th>Sexta (21)</th>
+                    </tr>
+                </thead>
+                <tbody id="agenda-body">
+                    <tr><td class="time-slot">09:00</td><td data-dia="Segunda" data-hora="09:00"></td><td data-dia="Terca" data-hora="09:00"></td><td data-dia="Quarta" data-hora="09:00"></td><td data-dia="Quinta" data-hora="09:00"></td><td data-dia="Sexta" data-hora="09:00"></td></tr>
+                    <tr><td class="time-slot">10:00</td><td data-dia="Segunda" data-hora="10:00"></td><td data-dia="Terca" data-hora="10:00"></td><td data-dia="Quarta" data-hora="10:00"></td><td data-dia="Quinta" data-hora="10:00"></td><td data-dia="Sexta" data-hora="10:00"></td></tr>
+                    <tr><td class="time-slot">11:00</td><td data-dia="Segunda" data-hora="11:00"></td><td data-dia="Terca" data-hora="11:00"></td><td data-dia="Quarta" data-hora="11:00"></td><td data-dia="Quinta" data-hora="11:00"></td><td data-dia="Sexta" data-hora="11:00"></td></tr>
+                    <tr><td class="time-slot">14:00</td><td data-dia="Segunda" data-hora="14:00"></td><td data-dia="Terca" data-hora="14:00"></td><td data-dia="Quarta" data-hora="14:00"></td><td data-dia="Quinta" data-hora="14:00"></td><td data-dia="Sexta" data-hora="14:00"></td></tr>
+                    <tr><td class="time-slot">15:00</td><td data-dia="Segunda" data-hora="15:00"></td><td data-dia="Terca" data-hora="15:00"></td><td data-dia="Quarta" data-hora="15:00"></td><td data-dia="Quinta" data-hora="15:00"></td><td data-dia="Sexta" data-hora="15:00"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="error-message" style="display: none;"></div>
+    </main>
+
+    <footer>
+        <h2>Rodapé aqui</h2>
+    </footer>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { doc, getDoc, collection, query, where, getDocs } 
+        from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Verifica Login (Dono) e monta Header
+            const nomeUsuario = localStorage.getItem('usuarioLogado');
+            if (nomeUsuario) {
+                const header = document.getElementById('main-header');
+                header.innerHTML = `
+                    <a href="lista-veterinarios.html">Veterinaios</a>
+                    <a href="perfis-pets.html">PETS</a>
+                    <a href="cadastro-pet.html">Cadastro pet</a>
+                    <span class="saudacao-usuario">Olá, ${nomeUsuario}!</span>
+                    <a href="#" id="logout-btn" class="logout-button">Sair</a>
+                `;
+                document.getElementById('logout-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    localStorage.clear();
+                    window.location.href = 'index.html'; 
+                });
+            } else {
+                alert('Acesso negado.');
+                window.location.href = 'login-dono-pet.html';
+                return;
+            }
+
+            // 2. Carrega Agenda
+            carregarAgendaPublica();
+        });
+
+        async function carregarAgendaPublica() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const vetId = urlParams.get('vetId');
+
+            if (!vetId) {
+                showError("Veterinário não especificado.");
+                return;
+            }
+
+            try {
+                // Pega nome do Vet
+                const vetRef = doc(db, "veterinarios", vetId);
+                const vetSnap = await getDoc(vetRef);
+                
+                if (vetSnap.exists()) {
+                    document.getElementById('vet-name-title').textContent = `Agenda de ${vetSnap.data().nome}`;
+                } else {
+                    showError("Veterinário não encontrado.");
+                    return;
+                }
+
+                // Pega Compromissos
+                const q = query(collection(db, "compromissos"), where("vetId", "==", vetId));
+                const querySnapshot = await getDocs(q);
+
+                // Limpa células
+                document.querySelectorAll('td[data-dia]').forEach(cell => cell.innerHTML = '');
+
+                querySnapshot.forEach((doc) => {
+                    const appt = doc.data();
+                    const cell = document.querySelector(`td[data-dia="${appt.dia}"][data-hora="${appt.hora}"]`);
+                    
+                    if (cell) {
+                        cell.innerHTML += `
+                            <div class="appointment">
+                                <strong>${appt.pet}</strong>
+                                <span>Dono: ${appt.dono}</span>
+                            </div>
+                        `;
+                    }
+                });
+
+            } catch (error) {
+                console.error(error);
+                showError("Erro ao carregar agenda.");
+            }
+        }
+
+        function showError(msg) {
+            document.getElementById('agenda-wrapper').style.display = 'none';
+            const err = document.getElementById('error-message');
+            err.textContent = msg;
+            err.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

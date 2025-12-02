@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetCare - Início</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+        
+        body { font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* NOVO CSS PARA O CABEÇALHO (Compacto e baseado em Ícones/Foto) */
+        header { 
+            background-color: #e6f0ff; 
+            padding: 15px 30px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); /* Sutil sombra */
+        }
+
+        /* Container do menu principal (Links à esquerda) */
+        .header-links-left { 
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Espaçamento entre os links */
+        }
+
+        /* Container do perfil (Nome e Foto à direita) */
+        .header-profile-right {
+            display: flex;
+            align-items: center;
+            cursor: pointer; /* Indica que é clicável */
+            padding: 5px 10px;
+            border-radius: 30px;
+            transition: background-color 0.2s;
+            text-decoration: none; /* Para usar como link */
+        }
+        .header-profile-right:hover {
+            background-color: #d1e2ff; /* Fundo sutil ao passar o mouse */
+        }
+
+        /* Estilo para a mini-foto de perfil */
+        #profile-photo-mini {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #3b82f6;
+            margin-left: 10px; /* Espaço entre o nome e a foto */
+        }
+
+        /* Placeholder para foto de perfil (ícone) */
+        .profile-photo-placeholder {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        /* Estilo dos links de navegação */
+        .header-links-left a {
+            text-decoration: none; 
+            color: #3b82f6; 
+            font-weight: bold; 
+            font-size: 15px; 
+            padding: 8px 12px; 
+            border-radius: 8px; 
+            transition: background-color 0.2s ease; 
+        }
+        .header-links-left a:hover { 
+            background-color: #c0d8f9; 
+        }
+        
+        .saudacao-nome { 
+            font-weight: bold; 
+            color: #333; 
+            font-size: 15px; 
+        }
+        
+        /* O restante do CSS da página inicial fica o mesmo... */
+        
+        main { flex: 1; padding: 40px 20px; text-align: center; }
+        .hero-section { background-color: #e6f0ff; padding: 60px 20px; border-radius: 20px; max-width: 900px; margin: 40px auto; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); }
+        .hero-title { font-size: 3.5em; color: #0d47a1; margin-bottom: 20px; font-family: 'Pacifico', cursive; }
+        .hero-subtitle { font-size: 1.5em; color: #333; margin-bottom: 40px; }
+        .hero-button { background-color: #3b82f6; color: white; font-weight: bold; font-size: 1.2em; padding: 15px 30px; border: none; border-radius: 30px; text-decoration: none; transition: background-color 0.3s ease; display: inline-block; }
+        .hero-button:hover { background-color: #2563eb; }
+
+        footer { background-color: #0d47a1; color: #ffffff; text-align: center; padding: 50px; margin-top: auto; }
+        footer h2 { font-size: 3.5em; font-family: 'Arial Black', Arial, sans-serif; margin: 0; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        </header>
+
+    <main>
+        <section class="hero-section">
+            <h1 class="hero-title">Bem-vindo(a) ao PetCare!</h1>
+            <h2 class="hero-subtitle">Seu portal completo para a saúde e bem-estar do seu pet.</h2>
+            <a href="perfis-pets.html" class="hero-button">Gerenciar Meus Pets</a>
+        </section>
+        
+        </main>
+
+    <footer>
+        <h2>Rodapé aqui</h2>
+    </footer>
+
+    <script type="module">
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verifica se há login de Dono de Pet OU Veterinário
+            const nomeDono = localStorage.getItem('usuarioLogado');
+            const nomeVet = localStorage.getItem('vetNomeLogado');
+            const nomeUsuario = nomeDono || nomeVet; 
+            const fotoUrl = localStorage.getItem('fotoPerfilUrl') || null; // Assume que a URL da foto está salva
+
+            if (nomeUsuario) {
+                const header = document.getElementById('main-header');
+                
+                const fotoPerfilHtml = fotoUrl 
+                    ? `<img src="${fotoUrl}" alt="Perfil" id="profile-photo-mini">`
+                    : `<div class="profile-photo-placeholder">👤</div>`; // Ícone placeholder
+                
+                // --- NOVO CABEÇALHO COMPACTO ---
+                header.innerHTML = `
+                    <div class="header-links-left">
+                        <a href="lista-veterinarios.html">Veterinários</a>
+                        <a href="perfis-pets.html">PETS</a>
+                        <a href="cadastro-pet.html">Cadastrar Pet</a>
+                    </div>
+                    
+                    <a href="perfil-usuario.html" class="header-profile-right">
+                        <span class="saudacao-nome">Olá, ${nomeUsuario}!</span>
+                        ${fotoPerfilHtml}
+                    </a>
+                `;
+                // O botão "Sair" foi removido e está em perfil-usuario.html
+            } else {
+                // Se não está logado, mostra o cabeçalho padrão para login
+                const header = document.getElementById('main-header');
+                header.innerHTML = `
+                    <div style="margin-left: auto;">
+                        <a href="login-dono-pet.html">Login Dono Pet</a>
+                        <a href="login-veterinario.html">Login Veterinário</a>
+                    </div>
+                `;
+            }
+
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Dono do Pet</title>
+    <style>
+        /* (MANTENHA O SEU CSS AQUI - Sem alterações) */
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+        body { font-family: Arial, sans-serif; background-color: #ffffff; margin: 0; padding: 0; height: 100vh; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; }
+        .login-container { position: relative; text-align: center; z-index: 1; }
+        .form-title { font-family: 'Pacifico', cursive; font-size: 3em; color: #333; margin-bottom: 0; }
+        .form-box { background-color: #e6f0ff; border-radius: 25px; padding: 25px; width: 320px; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1); position: relative; margin-top: -10px; }
+        .form-input { display: block; width: 100%; background-color: #ffffff; border: 2px solid #3b82f6; color: #555; font-weight: bold; font-size: 16px; padding: 14px 20px; margin: 18px 0; border-radius: 30px; box-sizing: border-box; }
+        .form-input::placeholder { color: #3b82f6; font-weight: bold; }
+        .login-button-wrapper { position: relative; display: inline-block; background: none; border: none; cursor: pointer; padding: 0; margin-top: 15px; }
+        .login-button-wrapper img { display: block; width: 300px; }
+        .button-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #444; font-weight: 900; font-size: 28px; font-family: 'Arial Black', Arial, sans-serif; text-transform: uppercase; }
+        .back-button { display: block; text-decoration: none; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 16px; padding: 12px 0; margin: 15px auto 0 auto; border-radius: 30px; width: 300px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; }
+        .back-button:hover { background-color: #e6f0ff; }
+        .deco-paws-left { position: absolute; bottom: 15px; left: 15px; width: 120px; opacity: 0.8; z-index: 0; }
+        .deco-animals-right { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 80px; z-index: 0; }
+        .deco-paw-prints { position: absolute; bottom: 30px; right: 15%; width: 100px; opacity: 0.6; z-index: 0; }
+        .register-link { display: block; margin-top: 20px; color: #3b82f6; font-weight: bold; text-decoration: none; }
+        .register-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <img src="patas-canto-esquerdo.png" alt="Patas" class="deco-paws-left">
+    <img src="animais-canto-direito.png" alt="Animais" class="deco-animals-right">
+    <img src="pegadas-espalhadas.png" alt="Pegadas" class="deco-paw-prints">
+
+    <div class="login-container">
+        <h1 class="form-title">Dono do Pet</h1>
+        
+        <form id="login-form">
+            <div class="form-box">
+                <input type="email" placeholder="Email:" class="form-input" id="input-email" required>
+                <input type="password" placeholder="Senha:" class="form-input" id="input-senha" required>
+            </div>
+            
+            <button type="submit" class="login-button-wrapper">
+                <img src="imagem-osso-e-cachorros.png" alt="Botão Logar">
+                <span class="button-text">LOGAR</span>
+            </button>
+        </form>
+
+        <a href="index.html" class="back-button">Voltar</a>
+        <a href="cadastro-dono-pet.html" class="register-link">Não tem conta? Cadastre-se</a>
+    </div>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, query, where, getDocs } 
+        from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        const loginForm = document.getElementById('login-form');
+
+        loginForm.addEventListener('submit', async function(event) {
+            event.preventDefault(); 
+            
+            const email = document.getElementById('input-email').value;
+            const senha = document.getElementById('input-senha').value;
+            const btnText = document.querySelector('.button-text');
+            
+            btnText.textContent = "Entrando...";
+
+            try {
+                // Cria uma busca no banco 'donos' onde email == email digitado
+                const q = query(collection(db, "donos"), where("email", "==", email));
+                const querySnapshot = await getDocs(q);
+
+                let usuarioEncontrado = null;
+
+                // Verifica os resultados (pode haver mais de um, mas pegamos o primeiro)
+                querySnapshot.forEach((doc) => {
+                    const dados = doc.data();
+                    if (dados.senha === senha) {
+                        // Se a senha bater, guardamos os dados
+                        usuarioEncontrado = {
+                            id: doc.id, // ID gerado pelo Firebase (ex: 1XorQJ8...)
+                            nome: dados.nome
+                        };
+                    }
+                });
+
+                if (usuarioEncontrado) {
+                    // Login com sucesso!
+                    // Salvamos na sessão (localStorage) para as outras páginas usarem
+                    localStorage.setItem('usuarioLogado', usuarioEncontrado.nome);
+                    localStorage.setItem('usuarioLogadoID', usuarioEncontrado.id);
+                    
+                    window.location.href = 'pagina-inicial.html';
+                } else {
+                    alert('Email ou senha incorretos.');
+                    btnText.textContent = "LOGAR";
+                }
+
+            } catch (error) {
+                console.error("Erro no login:", error);
+                alert("Erro de conexão.");
+                btnText.textContent = "LOGAR";
+            }
+        });
+    </script>
+</body>
+</html>

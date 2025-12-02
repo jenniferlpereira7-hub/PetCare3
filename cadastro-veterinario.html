@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Veterinário</title>
+    <style>
+        /* (SEU CSS CONTINUA IGUAL) */
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+        body { font-family: Arial, sans-serif; background-color: #ffffff; margin: 0; padding: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; position: relative; overflow-y: auto; padding: 40px 0; }
+        .login-container { position: relative; text-align: center; z-index: 1; }
+        .form-title { font-family: 'Pacifico', cursive; font-size: 3em; color: #333; margin-bottom: 0; }
+        .form-box { background-color: #e6f0ff; border-radius: 25px; padding: 25px; width: 380px; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1); position: relative; margin-top: -10px; }
+        .form-input { display: block; width: 100%; background-color: #ffffff; border: 2px solid #3b82f6; color: #555; font-weight: bold; font-size: 16px; padding: 14px 20px; margin: 18px 0; border-radius: 30px; box-sizing: border-box; }
+        .form-input::placeholder { color: #3b82f6; font-weight: bold; }
+        select.form-input { color: #3b82f6; cursor: pointer; }
+        select.form-input:focus, select.form-input:valid { color: #555; }
+        .submit-button { background-color: #3b82f6; color: white; font-weight: bold; font-size: 18px; padding: 14px 0; margin-top: 20px; border: none; border-radius: 30px; width: 100%; cursor: pointer; transition: background-color 0.3s ease; text-transform: uppercase; }
+        .submit-button:hover { background-color: #2563eb; }
+        .back-button { display: block; text-decoration: none; background-color: #ffffff; border: 2px solid #3b82f6; color: #3b82f6; font-weight: bold; font-size: 16px; padding: 12px 0; margin: 15px auto 0 auto; border-radius: 30px; width: 100%; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; }
+        .back-button:hover { background-color: #e6f0ff; }
+        .deco-paws-left { position: absolute; bottom: 15px; left: 15px; width: 120px; opacity: 0.8; z-index: 0; }
+        .deco-animals-right { position: absolute; top: 15px; right: 15px; width: 150px; z-index: 0; }
+    </style>
+</head>
+<body>
+
+    <img src="patas-canto-esquerdo.png" alt="Patas" class="deco-paws-left">
+    <img src="animais-topo-direito.png" alt="Animais" class="deco-animals-right">
+
+    <div class="login-container">
+        <h1 class="form-title">Cadastro Veterinário</h1>
+        
+        <form id="cadastro-form-vet">
+            <div class="form-box">
+                <input type="text" placeholder="Nome Completo:" class="form-input" id="vet-nome" required>
+                <input type="email" placeholder="Email:" class="form-input" id="vet-email" required>
+                <input type="password" placeholder="Senha:" class="form-input" id="vet-senha" required>
+                
+                <input type="tel" placeholder="WhatsApp (com DDD):" class="form-input" id="vet-telefone" required>
+                
+                <input type="text" placeholder="CRMV: (ex: SP-12345)" class="form-input" id="vet-crmv" required>
+                <select id="vet-especialidade" class="form-input" required>
+                    <option value="" disabled selected>Especialidade:</option>
+                    <option value="Clínico Geral">Clínico Geral</option>
+                    <option value="Cirurgia">Cirurgia</option>
+                    <option value="Dermatologia">Dermatologia</option>
+                    <option value="Oftalmologia">Oftalmologia</option>
+                    <option value="Cardiologia">Cardiologia</option>
+                    <option value="Animais Silvestres">Animais Silvestres</option>
+                    <option value="Outra">Outra</option>
+                </select>
+            </div>
+            <button type="submit" class="submit-button">Cadastrar</button>
+        </form>
+        
+        <a href="login-veterinario.html" class="back-button">Voltar ao Login</a>
+    </div>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, addDoc, getDocs, query, where } 
+        from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        const cadastroForm = document.getElementById('cadastro-form-vet');
+
+        cadastroForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const btn = document.querySelector('.submit-button');
+            btn.textContent = "Cadastrando...";
+            btn.disabled = true;
+
+            // Pegando o telefone e limpando caracteres que não são números
+            let telefoneLimpo = document.getElementById('vet-telefone').value.replace(/\D/g, '');
+
+            const novoVeterinario = {
+                nome: document.getElementById('vet-nome').value,
+                email: document.getElementById('vet-email').value,
+                senha: document.getElementById('vet-senha').value,
+                telefone: telefoneLimpo, // Salvamos só os números
+                crmv: document.getElementById('vet-crmv').value,
+                especialidade: document.getElementById('vet-especialidade').value
+            };
+
+            try {
+                const vetsRef = collection(db, "veterinarios");
+                const q = query(vetsRef, where("email", "==", novoVeterinario.email));
+                const querySnapshot = await getDocs(q);
+
+                if (!querySnapshot.empty) {
+                    alert('Este email já está cadastrado.');
+                    btn.textContent = "Cadastrar";
+                    btn.disabled = false;
+                    return;
+                }
+
+                await addDoc(collection(db, "veterinarios"), novoVeterinario);
+                
+                alert('Cadastro realizado com sucesso! Pode agora fazer o login.');
+                window.location.href = 'login-veterinario.html';
+
+            } catch (error) {
+                console.error("Erro ao cadastrar: ", error);
+                alert("Erro ao conectar com o banco de dados.");
+                btn.textContent = "Cadastrar";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

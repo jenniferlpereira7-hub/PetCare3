@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda do Veterinário</title>
+    <style>
+        /* (CSS MANTIDO IGUAL - Estrutura da Tabela e Form) */
+        body { font-family: Arial, sans-serif; background-color: #ffffff; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: #ffffff; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f0f0; }
+        .vet-greeting { font-size: 1.5em; color: #333; font-weight: bold; }
+        .vet-nav { display: flex; align-items: center; }
+        .vet-nav a { text-decoration: none; color: #3b82f6; font-weight: bold; font-size: 1.2em; padding: 10px 20px; border-radius: 30px; transition: all 0.3s ease; }
+        .vet-nav a:hover { background-color: #e6f0ff; }
+        .vet-nav a.logout-button { background-color: #f44336; border-color: #f44336; color: white; margin-left: 15px; }
+        .vet-nav a.logout-button:hover { background-color: #d32f2f; }
+        main { flex: 1; padding: 40px 20px; background-color: #e6f0ff; }
+        .agenda-container { max-width: 1200px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); overflow: hidden; }
+        .agenda-header { padding: 30px 20px 0 20px; }
+        .agenda-title { text-align: center; font-size: 2.5em; color: #333; font-family: 'Arial Black', Arial, sans-serif; margin: 0; }
+        .agenda-month { text-align: center; font-size: 1.5em; color: #3b82f6; font-weight: bold; margin: 0 0 30px 0; }
+        .agenda-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .agenda-table thead th { background-color: #0d47a1; color: white; padding: 15px; font-size: 1.1em; border: 1px solid #0b3c8a; width: 15%; }
+        .agenda-table thead th:first-child { width: 10%; }
+        .agenda-table tbody tr { border-bottom: 1px solid #ddd; }
+        .agenda-table tbody tr:last-child { border-bottom: none; }
+        .agenda-table tbody td { padding: 8px; vertical-align: top; height: 100px; border-right: 1px solid #eee; }
+        .time-slot { font-weight: bold; color: #333; text-align: center; vertical-align: middle; background-color: #f9f9f9; border-right: 1px solid #ddd; }
+        .appointment { position: relative; background-color: #fff9c4; border: 1px solid #fbc02d; border-left: 5px solid #f9a825; border-radius: 8px; padding: 8px; font-size: 0.9em; margin-bottom: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .appointment strong { color: #333; display: block; }
+        .appointment span { color: #555; }
+        .remove-appt-btn { position: absolute; top: 3px; right: 3px; background: #f44336; color: white; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 12px; line-height: 18px; text-align: center; cursor: pointer; opacity: 0.4; transition: opacity 0.2s ease; }
+        .appointment:hover .remove-appt-btn { opacity: 1; }
+        .add-appointment-form { padding: 30px; background-color: #f9faff; border-top: 1px solid #ddd; }
+        .add-appointment-form h3 { font-size: 1.8em; color: #333; font-family: 'Arial Black', Arial, sans-serif; margin: 0 0 20px 0; text-align: center; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
+        .form-group { flex: 1; min-width: 150px; display: flex; flex-direction: column; }
+        .form-group label { font-weight: bold; color: #555; margin-bottom: 5px; font-size: 0.9em; }
+        .form-group input, .form-group select { padding: 10px; border: 2px solid #ccc; border-radius: 10px; font-size: 1em; font-family: Arial, sans-serif; }
+        .add-appt-btn { background-color: #3b82f6; color: white; font-weight: bold; font-size: 1.1em; padding: 12px 20px; border: none; border-radius: 10px; cursor: pointer; transition: background-color 0.3s ease; width: 100%; margin-top: 10px; }
+        .add-appt-btn:hover { background-color: #2563eb; }
+        footer { background-color: #0d47a1; color: #ffffff; text-align: center; padding: 50px; }
+        footer h2 { font-size: 3.5em; font-family: 'Arial Black', Arial, sans-serif; margin: 0; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header id="main-header-vet">
+        <div id="vet-greeting">Olá, Dr.(a)!</div>
+        <nav class="vet-nav" id="vet-nav-links">
+            <a href="pagina-veterinarios.html">Painel Clientes</a>
+            <a href="agenda-veterinarios.html" style="background-color: #e6f0ff;">Agenda</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="agenda-container">
+            <div class="agenda-header">
+                <h1 class="agenda-title">Agenda</h1>
+                <h2 class="agenda-month">Novembro 2025</h2>
+            </div>
+            
+            <table class="agenda-table">
+                <thead>
+                    <tr>
+                        <th>Horas</th>
+                        <th>Segunda (17)</th>
+                        <th>Terça (18)</th>
+                        <th>Quarta (19)</th>
+                        <th>Quinta (20)</th>
+                        <th>Sexta (21)</th>
+                    </tr>
+                </thead>
+                <tbody id="agenda-body">
+                    <tr><td class="time-slot">09:00</td><td data-dia="Segunda" data-hora="09:00"></td><td data-dia="Terca" data-hora="09:00"></td><td data-dia="Quarta" data-hora="09:00"></td><td data-dia="Quinta" data-hora="09:00"></td><td data-dia="Sexta" data-hora="09:00"></td></tr>
+                    <tr><td class="time-slot">10:00</td><td data-dia="Segunda" data-hora="10:00"></td><td data-dia="Terca" data-hora="10:00"></td><td data-dia="Quarta" data-hora="10:00"></td><td data-dia="Quinta" data-hora="10:00"></td><td data-dia="Sexta" data-hora="10:00"></td></tr>
+                    <tr><td class="time-slot">11:00</td><td data-dia="Segunda" data-hora="11:00"></td><td data-dia="Terca" data-hora="11:00"></td><td data-dia="Quarta" data-hora="11:00"></td><td data-dia="Quinta" data-hora="11:00"></td><td data-dia="Sexta" data-hora="11:00"></td></tr>
+                    <tr><td class="time-slot">14:00</td><td data-dia="Segunda" data-hora="14:00"></td><td data-dia="Terca" data-hora="14:00"></td><td data-dia="Quarta" data-hora="14:00"></td><td data-dia="Quinta" data-hora="14:00"></td><td data-dia="Sexta" data-hora="14:00"></td></tr>
+                    <tr><td class="time-slot">15:00</td><td data-dia="Segunda" data-hora="15:00"></td><td data-dia="Terca" data-hora="15:00"></td><td data-dia="Quarta" data-hora="15:00"></td><td data-dia="Quinta" data-hora="15:00"></td><td data-dia="Sexta" data-hora="15:00"></td></tr>
+                </tbody>
+            </table>
+            
+            <div class="add-appointment-form">
+                <h3>Adicionar Compromisso</h3>
+                <form id="add-appt-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="appt-pet">Nome do Pet</label>
+                            <input type="text" id="appt-pet" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="appt-dono">Nome do Dono</label>
+                            <input type="text" id="appt-dono" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="appt-dia">Dia da Semana</label>
+                            <select id="appt-dia" required>
+                                <option value="Segunda">Segunda</option>
+                                <option value="Terca">Terça</option>
+                                <option value="Quarta">Quarta</option>
+                                <option value="Quinta">Quinta</option>
+                                <option value="Sexta">Sexta</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="appt-hora">Hora</label>
+                            <select id="appt-hora" required>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="add-appt-btn">Agendar</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <h2>Rodapé aqui</h2>
+    </footer>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, addDoc, getDocs, deleteDoc, query, where, doc } 
+        from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        let vetIdGlobal = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const vetNome = localStorage.getItem('vetLogado');
+            vetIdGlobal = localStorage.getItem('vetLogadoID');
+            
+            if (vetNome && vetIdGlobal) {
+                document.getElementById('vet-greeting').textContent = `Olá, Dr.(a) ${vetNome}!`;
+                const navLinks = document.getElementById('vet-nav-links');
+                const botaoSair = document.createElement('a'); 
+                botaoSair.textContent = 'Sair';
+                botaoSair.href = '#';
+                botaoSair.className = 'logout-button'; 
+                botaoSair.onclick = function() {
+                    localStorage.removeItem('vetLogado'); 
+                    localStorage.removeItem('vetLogadoID'); 
+                    window.location.href = 'login-veterinario.html'; 
+                };
+                navLinks.appendChild(botaoSair);
+                
+                carregarAgenda(); // Só carrega se logado
+            } else {
+                window.location.href = 'login-veterinario.html';
+            }
+        });
+
+        async function carregarAgenda() {
+            const agendaBody = document.getElementById('agenda-body');
+            
+            // Limpa células
+            document.querySelectorAll('td[data-dia]').forEach(cell => cell.innerHTML = '');
+
+            // Busca compromissos deste Vet
+            const q = query(collection(db, "compromissos"), where("vetId", "==", vetIdGlobal));
+            const querySnapshot = await getDocs(q);
+
+            querySnapshot.forEach((doc) => {
+                const appt = doc.data();
+                const cell = document.querySelector(`td[data-dia="${appt.dia}"][data-hora="${appt.hora}"]`);
+                
+                if (cell) {
+                    cell.innerHTML += `
+                        <div class="appointment">
+                            <button class="remove-appt-btn" data-id="${doc.id}">&times;</button>
+                            <strong>${appt.pet}</strong>
+                            <span>Dono: ${appt.dono}</span>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // Adicionar
+        document.getElementById('add-appt-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.querySelector('.add-appt-btn');
+            btn.textContent = "Agendando...";
+            btn.disabled = true;
+
+            const newAppt = {
+                vetId: vetIdGlobal,
+                pet: document.getElementById('appt-pet').value,
+                dono: document.getElementById('appt-dono').value,
+                dia: document.getElementById('appt-dia').value,
+                hora: document.getElementById('appt-hora').value
+            };
+
+            try {
+                // Aqui poderíamos checar se já existe (opcional), mas vamos adicionar direto
+                await addDoc(collection(db, "compromissos"), newAppt);
+                await carregarAgenda();
+                e.target.reset();
+            } catch (error) {
+                console.error(error);
+                alert("Erro ao agendar.");
+            } finally {
+                btn.textContent = "Agendar";
+                btn.disabled = false;
+            }
+        });
+
+        // Remover
+        document.getElementById('agenda-body').addEventListener('click', async (e) => {
+            if (e.target.classList.contains('remove-appt-btn')) {
+                if (confirm("Remover este compromisso?")) {
+                    const id = e.target.getAttribute('data-id');
+                    await deleteDoc(doc(db, "compromissos", id));
+                    // Remove visualmente
+                    e.target.parentElement.remove();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
